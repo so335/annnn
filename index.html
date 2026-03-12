@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحدي حرف الجر عن - مدرسة المعرفة</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f4f8; text-align: center; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; font-size: 24px; margin-bottom: 5px; }
+        .school { color: #e74c3c; font-weight: bold; margin-bottom: 10px; }
+        .author { color: #7f8c8d; font-size: 16px; margin-bottom: 25px; }
+        input[type="text"] { padding: 12px; width: 80%; border: 2px solid #3498db; border-radius: 10px; margin-bottom: 20px; font-size: 18px; text-align: center; }
+        .question { font-size: 22px; margin-bottom: 20px; color: #2980b9; font-weight: bold; }
+        .options button { display: block; width: 100%; padding: 15px; margin: 10px 0; border: none; border-radius: 12px; background: #3498db; color: white; cursor: pointer; font-size: 18px; transition: 0.3s; }
+        .options button:hover { background: #2980b9; transform: scale(1.02); }
+        .feedback { margin-top: 20px; padding: 15px; border-radius: 12px; display: none; font-size: 18px; }
+        .correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .wrong { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .hidden { display: none; }
+        .btn-next { padding: 12px 30px; background: #27ae60; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 18px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="school">تحدي طالبات مدرسة المعرفة الثانوية</h1>
+    <h1>حرف الجر (عن)</h1>
+    <p class="author">إعداد: أ. سوزان كليب</p>
+    
+    <div id="start-screen">
+        <p style="font-size: 18px;">أهلاً بكِ مبدعتنا.. اكتبي اسمكِ لبدء التحدي:</p>
+        <input type="text" id="student-name" placeholder="اسمكِ الثلاثي">
+        <br>
+        <button class="btn-next" onclick="startGame()">ابدئي التحدي</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div id="q-count" style="color: #7f8c8d; margin-bottom: 10px;"></div>
+        <div class="question" id="q-text"></div>
+        <div class="options" id="options-box"></div>
+        <div class="feedback" id="feedback-box"></div>
+        <button id="next-btn" class="hidden btn-next" onclick="nextQuestion()">السؤال التالي</button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2 id="reinforcement"></h2>
+        <p id="final-score" style="font-size: 20px; color: #2c3e50;"></p>
+        <button class="btn-next" style="background:#34495e" onclick="location.reload()">إعادة التحدي</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "ما معنى (عن) في: 'حاد المسافر عن طريقه'؟", options: ["البعد والفصل حساً", "مصدر الشيء", "موضوع الكلام"], correct: 0, hint: "تعني هنا الابتعاد المادي الملموس عن الطريق." },
+        { q: "ما معنى (عن) في: 'عجز الطالب عن حل المشكل'؟", options: ["الحال", "البعد والفصل معنىً", "مصدر الشيء"], correct: 1, hint: "تعني الانفصال المعنوي لعدم القدرة على الحل." },
+        { q: "ما معنى (عن) في: 'أخذتُ الخبر عن صديقي'؟", options: ["مصدر الشيء", "موضوع الكلام", "الحال"], correct: 0, hint: "لأن الصديق هو المصدر الذي خرج منه الخبر." },
+        { q: "ما معنى (عن) في: 'حدثني عن عملك'؟", options: ["البعد والفصل", "موضوع الكلام", "الحال"], correct: 1, hint: "لأن الحديث يدور حول موضوع معين وهو العمل." },
+        { q: "ما معنى (عن) في: 'قمتُ بهذا العمل عن قصد'؟", options: ["مصدر الشيء", "الحال", "البعد والفصل"], correct: 1, hint: "لأنها تبين الهيئة أو الحالة التي تم فيها الفعل." }
+    ];
+
+    let current = 0, score = 0, name = "";
+
+    function startGame() {
+        name = document.getElementById('student-name').value;
+        if(!name) { alert("لطفاً، اكتبي اسمكِ أولاً"); return; }
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[current];
+        document.getElementById('q-count').innerText = `السؤال ${current+1} من ${questions.length}`;
+        document.getElementById('q-text').innerText = q.q;
+        const box = document.getElementById('options-box');
+        box.innerHTML = "";
+        q.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => check(i);
+            box.appendChild(btn);
+        });
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('next-btn').classList.add('hidden');
+    }
+
+    function check(idx) {
+        const q = questions[current];
+        const f = document.getElementById('feedback-box');
+        f.style.display = 'block';
+        if(idx === q.correct) {
+            score++;
+            f.innerText = "رائعة! إجابة صحيحة ومتميزة.";
+            f.className = "feedback correct";
+        } else {
+            f.innerText = "إجابة خاطئة. شرح مبسط: " + q.hint;
+            f.className = "feedback wrong";
+        }
+        document.getElementById('next-btn').classList.remove('hidden');
+        Array.from(document.querySelectorAll('.options button')).forEach(b => b.disabled = true);
+    }
+
+    function nextQuestion() {
+        current++;
+        if(current < questions.length) showQuestion(); else showResult();
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        const r = document.getElementById('reinforcement');
+        if(score >= 4) r.innerText = `مذهلة يا ${name}! أنتِ بطلة مدرسة المعرفة.`;
+        else r.innerText = `محاولة جيدة يا ${name}، راجعي معاني حروف الجر لمزيد من الإتقان.`;
+        document.getElementById('final-score').innerText = `نتيجة التحدي: ${score} من ${questions.length}`;
+    }
+</script>
+</body>
+</html>
